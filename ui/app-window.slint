@@ -1,0 +1,90 @@
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    full-screen: true;
+    in property <string> internal: "-";
+    in property <string> fluid: "-";
+    in property <string> target: "";
+    in property <string> heater: "Illegal";
+    callback request-exit();
+    callback request-hot();
+    callback request-cool();
+    callback request-heater();
+    GridLayout {
+        Row {
+            Text {
+                text: "In Progress";
+            }
+            Button {
+                text: "\{root.heater}";
+                clicked => {
+                    root.request-heater();
+                }
+            }
+        }
+        Row {
+            VerticalBox {
+                Text {
+                    text: "Fluid";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 18pt;
+                }
+                Text {
+                    text: "\{root.fluid}";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 24pt;
+                }
+            }
+            VerticalBox {
+                Button {
+                    text: "+++";
+                    clicked => {
+                        root.request-hot();
+                    }
+                }
+                Button {
+                    text: "---";
+                    clicked => {
+                        root.request-cool();
+                        }
+                }
+            }
+            VerticalBox {
+                Text {
+                    text: "Target";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 18pt;
+                }
+                Text {
+                    text: "\{root.target}";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 24pt;
+                }
+            }
+            VerticalBox {
+                Text {
+                    text: "Internal";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 18pt;
+                }
+                Text {
+                    text: "\{root.internal}";
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-size: 24pt;
+                }
+            }
+            Button {
+                text: "EXIT";
+                clicked => {
+                    root.request-exit();
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,3 @@
+temperature.internal="/sys/bus/w1/devices/28-000000b3dd4d/temperature"
+temperature.fluid   ="/sys/bus/w1/devices/28-000000b40963/temperature"
+temperature.target=25.0
