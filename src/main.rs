@@ -17,7 +17,7 @@ slint::include_modules!();
 pub struct ConfigTemperature {
     internal: String,
     fluid: String,
-    target: f32,
+    target: f64,
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq, Clone)]
@@ -47,21 +47,21 @@ impl Heater {
 fn read_temperature(
     config: &Config,
     ui: &slint::Weak<AppWindow>,
-    target: &Arc<Mutex<f32>>,
+    target: &Arc<Mutex<f64>>,
     heater: &Arc<Mutex<Heater>>,
     heater_pin: &mut OutputPin,
-    pid: &mut Pid<f32>,
+    pid: &mut Pid<f64>,
     now: jiff::ZonedDateTime,
 ) -> anyhow::Result<String> {
     let temp_internal_string = std::fs::read_to_string(&config.temperature.internal)?
         .trim()
         .to_string();
-    let temp_internal = (temp_internal_string.parse::<i32>()? as f32) / 1000.0;
+    let temp_internal = (temp_internal_string.parse::<i32>()? as f64) / 1000.0;
 
     let temp_fluid_string = std::fs::read_to_string(&config.temperature.fluid)?
         .trim()
         .to_string();
-    let temp_fluid = (temp_fluid_string.parse::<i32>()? as f32) / 1000.0;
+    let temp_fluid = (temp_fluid_string.parse::<i32>()? as f64) / 1000.0;
 
     println!("Temperetarure: Internal: {temp_internal} Fluid: {temp_fluid}");
 
@@ -73,10 +73,15 @@ fn read_temperature(
     let result = match *heater {
         Heater::STOP => Heater::STOP,
         Heater::OFF | Heater::WAIT | Heater::HEAT => {
-            if temp_fluid >= target_temp {
+            /*if temp_fluid >= target_temp {
                 Heater::OFF
             } else {
                 Heater::HEAT
+            }*/
+            if output.output > 0.0 {
+                Heater::HEAT
+            } else {
+                Heater::OFF
             }
         }
     };
@@ -103,7 +108,7 @@ fn read_temperature(
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    std::fs::create_dir("./measure")?;
+    let _ = std::fs::create_dir("./measure");
     let config_contents = std::fs::read_to_string("kefir.toml")?;
     let config: Config = toml::from_str(&config_contents)?;
 
@@ -121,7 +126,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     std::thread::spawn(move || {
         let gpio = rppal::gpio::Gpio::new().unwrap();
         let mut heater_pin = gpio.get(14).unwrap().into_output_low();
-        let mut pid: Pid<f32> = Pid::new(my_target.lock().unwrap().clone(), 1.0_f32);
+        let mut pid: Pid<f64> = Pid::new(my_target.lock().unwrap().clone(), 1.0_f64);
+        pid.p(10.0, 100.0);
         let now = jiff::ZonedDateTime::now()
             .round(jiff::Unit::Second)
             .unwrap();
